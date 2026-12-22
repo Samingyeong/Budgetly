@@ -6,10 +6,10 @@
   <Login v-else-if="!isLoggedIn" @login-success="handleLoginSuccess" />
 
   <!-- 메인 애플리케이션 (공유 링크는 로그인 없이 표시) -->
-  <div v-else-if="isLoggedIn || publicMode" id="app" class="min-h-screen bg-gray-50">
+  <div v-else-if="isLoggedIn || publicMode" id="app" class="min-h-screen bg-[#f4f5f7]">
     <!-- 햄버거 메뉴 버튼 -->
     <button v-if="!publicMode"
-      class="fixed top-6 left-6 z-50 bg-white hover:bg-gray-50 text-gray-700 w-12 h-12 rounded-2xl flex flex-col justify-center items-center gap-1 transition-all duration-300 shadow-medium border border-gray-200"
+      class="fixed top-2 left-3 z-50 w-11 h-11 rounded-xl hover:bg-gray-100 flex flex-col justify-center items-center gap-1 transition-colors duration-200"
       @click="toggleSidebar" :class="{ 'active': sidebarOpen }">
       <span class="w-5 h-0.5 bg-gray-600 rounded transition-all duration-300"
         :class="{ 'rotate-45 translate-y-1.5': sidebarOpen }"></span>
@@ -18,6 +18,9 @@
       <span class="w-5 h-0.5 bg-gray-600 rounded transition-all duration-300"
         :class="{ '-rotate-45 -translate-y-1.5': sidebarOpen }"></span>
     </button>
+
+    <!-- 상단 바 -->
+    <header v-if="!publicMode" class="fixed inset-x-0 top-0 z-40 h-[60px] bg-white border-b border-gray-100 flex items-center justify-center font-bold text-[17px]">Budgetly</header>
 
     <!-- 사이드바 오버레이 -->
     <div v-if="sidebarOpen && !publicMode" class="fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity duration-300"
@@ -28,7 +31,7 @@
       class="fixed top-0 left-0 h-full w-80 bg-white shadow-toss z-50 sidebar-transition transform border-r border-gray-100 flex flex-col"
       :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
       <div class="flex items-center justify-between p-6 border-b border-gray-100 flex-shrink-0">
-        <h2 class="text-lg font-bold leading-tight" style="color: #3e56f6;">Budgetly</h2>
+        <h2 class="text-lg font-bold leading-tight" style="color: #2f54eb;">Budgetly</h2>
         <button
           class="w-10 h-10 flex items-center justify-center rounded-2xl hover:bg-gray-100 transition-colors duration-200"
           @click="closeSidebar">
@@ -100,18 +103,17 @@
 
     <!-- 메인 콘텐츠 -->
     <main class="min-h-screen transition-all duration-300" :class="{ 'ml-0': publicMode || !sidebarOpen, 'lg:ml-80': !publicMode && sidebarOpen }">
-      <div class="flex justify-center px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12">
+      <div class="flex justify-center px-4 sm:px-6 lg:px-8 pt-[84px] sm:pt-24 pb-12">
         <div class="w-full max-w-6xl">
           <!-- 대시보드 메인 화면 -->
           <div v-if="activeMenu === 'home' && !publicMode" class="space-y-8">
             <!-- 환영 메시지 -->
             <div
-              class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-3xl p-8 text-white relative overflow-hidden">
+              class="bg-[#2f54eb] rounded-2xl p-7 text-white">
               <div class="relative z-10">
                 <h2 class="text-2xl font-bold mb-2">안녕하세요, {{ userInfo?.name }}님!</h2>
-                <p class="text-blue-100 text-base opacity-90">효율적인 예산 관리를 시작해보세요</p>
+                <p class="text-white/80 text-base">효율적인 예산 관리를 시작해보세요</p>
               </div>
-              <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-white opacity-10 rounded-full"></div>
             </div>
 
 
@@ -153,7 +155,7 @@
               </p>
               <div class="flex flex-col sm:flex-row gap-3 justify-center">
                 <button @click.stop="selectMenu('budget')"
-                  class="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl transition-colors duration-200 active:scale-95">
+                  class="px-6 py-3 bg-[#2f54eb] hover:bg-[#2443c4] text-white font-semibold rounded-xl transition-colors duration-200 active:scale-95">
                   예산 등록하기
                 </button>
                 <button @click.stop="selectMenu('expenses')"

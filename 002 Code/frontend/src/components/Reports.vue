@@ -1,27 +1,27 @@
 <template>
-  <div class="space-y-8 max-w-6xl mx-auto">
+  <div class="space-y-4 lg:space-y-6 max-w-6xl mx-auto">
     <!-- 페이지 헤더 -->
-    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
-      <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">리포트</h2>
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+      <h2 class="t-title">리포트</h2>
       <div class="flex flex-col xl:flex-row gap-4">
         <!-- 날짜 필터 -->
-        <div class="grid grid-cols-4 gap-2 sm:flex sm:gap-3">
-          <select v-model="selectedYear" @change="onYearChange" class="input-field w-full sm:w-32">
+        <div class="grid grid-cols-[1.35fr_1fr_1fr_1.5fr] gap-2 sm:flex sm:gap-3">
+          <select v-model="selectedYear" @change="onYearChange" class="input-field !px-2.5 sm:!w-32">
             <option value="">연도</option>
             <option v-for="year in availableYears" :key="year" :value="year">{{ year }}년</option>
           </select>
-          <select v-model="selectedMonth" @change="onMonthChange" class="input-field w-full sm:w-32"
+          <select v-model="selectedMonth" @change="onMonthChange" class="input-field !px-2.5 sm:!w-32"
             :disabled="!selectedYear">
             <option value="">월</option>
             <option v-for="month in availableMonths" :key="month.value" :value="month.value">{{ month.label }}</option>
           </select>
-          <select v-model="selectedDay" @change="onDayChange" class="input-field w-full sm:w-32"
+          <select v-model="selectedDay" @change="onDayChange" class="input-field !px-2.5 sm:!w-32"
             :disabled="!selectedMonth">
             <option value="">일</option>
             <option v-for="day in availableDays" :key="day" :value="day">{{ day }}일</option>
           </select>
           <!-- 카테고리 필터를 날짜 필터와 같은 행에 배치 -->
-          <select v-model="selectedCategory" @change="onCategoryChange" class="input-field w-full sm:w-48">
+          <select v-model="selectedCategory" @change="onCategoryChange" class="input-field !px-2.5 sm:!w-48">
             <option value="">카테고리</option>
             <option v-for="category in availableCategories" :key="category" :value="category">{{ category }}</option>
           </select>
@@ -35,7 +35,7 @@
           </button>
 
           <div v-if="showExportMenu"
-            class="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-primary-500 rounded-lg shadow-strong overflow-hidden">
+            class="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-strong overflow-hidden">
             <div class="p-2 space-y-1">
               <button
                 class="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors duration-200"
@@ -68,58 +68,46 @@
       </div>
     </div>
 
-    <!-- 리포트 정보 -->
+    <!-- 요약 -->
     <div class="card p-6">
-      <div class="text-center">
-        <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ getCurrentPeriodTitle() }}</h3>
-        <p class="text-gray-600">{{ getPeriodDescription() }}</p>
+      <p class="text-sm t-sub">{{ getCurrentPeriodTitle() }}</p>
+      <p class="num text-[34px] leading-tight font-bold mt-1">{{ currentData.totalExpense.toLocaleString() }}<span class="text-xl font-semibold ml-0.5">원</span></p>
+      <p class="text-[13px] t-sub mt-1">{{ getPreviousPeriodText() }} 대비 {{ currentData.expenseChange > 0 ? '+' : '' }}{{ currentData.expenseChange }}%</p>
+
+      <div class="mt-5">
+        <div class="flex justify-between text-[13px] mb-2">
+          <span class="t-sub">예산 대비</span>
+          <span class="font-semibold num">{{ currentData.budgetUsage }}% · {{ getBudgetStatusText() }}</span>
+        </div>
+        <div class="h-2.5 rounded-full bg-[#eef0f4] overflow-hidden">
+          <div class="h-full rounded-full" :class="currentData.budgetUsage > 80 ? 'bg-red-600' : 'bg-[#2f54eb]'" :style="{ width: Math.min(currentData.budgetUsage, 100) + '%' }"></div>
+        </div>
       </div>
+
+      <dl class="mt-5 pt-4 border-t border-gray-100 grid grid-cols-2 gap-4">
+        <div>
+          <dt class="text-[13px] t-sub">{{ getAverageText() }}</dt>
+          <dd class="num text-[17px] font-semibold mt-0.5">{{ currentData.averageExpense.toLocaleString() }}원</dd>
+        </div>
+        <div>
+          <dt class="text-[13px] t-sub">지출 건수</dt>
+          <dd class="num text-[17px] font-semibold mt-0.5">{{ currentData.transactionCount }}건</dd>
+        </div>
+      </dl>
     </div>
 
-    <!-- 요약 카드 -->
-    <div class="grid grid-cols-2 md:grid-cols-2 gap-4 md:gap-6">
-      <div class="card p-4 md:p-6 hover:shadow-medium transition-shadow duration-200">
-        <div>
-          <h3 class="text-xs md:text-sm font-medium text-gray-600 mb-1">총 지출</h3>
-          <p class="text-lg md:text-2xl font-bold text-gray-900">₩{{ currentData.totalExpense.toLocaleString() }}</p>
-          <span class="text-xs md:text-sm" :class="{
-            'text-red-600': currentData.expenseChange > 0,
-            'text-green-600': currentData.expenseChange < 0,
-            'text-gray-600': currentData.expenseChange === 0
-          }">
-            {{ currentData.expenseChange > 0 ? '+' : '' }}{{ currentData.expenseChange }}% {{ getPreviousPeriodText()
-            }} 대비
-          </span>
-        </div>
-      </div>
-
-      <div class="card p-4 md:p-6 hover:shadow-medium transition-shadow duration-200">
-        <div>
-          <h3 class="text-xs md:text-sm font-medium text-gray-600 mb-1">평균 {{ getAverageText() }}</h3>
-          <p class="text-lg md:text-2xl font-bold text-gray-900">₩{{ currentData.averageExpense.toLocaleString() }}</p>
-          <span class="text-xs md:text-sm text-gray-600">{{ getAverageDescription() }}</span>
-        </div>
-      </div>
-
-      <div class="card p-4 md:p-6 hover:shadow-medium transition-shadow duration-200">
-        <div>
-          <h3 class="text-xs md:text-sm font-medium text-gray-600 mb-1">지출 건수</h3>
-          <p class="text-lg md:text-2xl font-bold text-gray-900">{{ currentData.transactionCount }}건</p>
-          <span class="text-xs md:text-sm text-gray-600">{{ getTransactionDescription() }}</span>
-        </div>
-      </div>
-
-      <div class="card p-4 md:p-6 hover:shadow-medium transition-shadow duration-200">
-        <div>
-          <h3 class="text-xs md:text-sm font-medium text-gray-600 mb-1">예산 대비</h3>
-          <p class="text-lg md:text-2xl font-bold text-gray-900">{{ currentData.budgetUsage }}%</p>
-          <span class="text-xs md:text-sm" :class="{
-            'text-red-600': currentData.budgetUsage > 80,
-            'text-green-600': currentData.budgetUsage < 50,
-            'text-gray-600': currentData.budgetUsage >= 50 && currentData.budgetUsage <= 80
-          }">
-            {{ getBudgetStatusText() }}
-          </span>
+    <!-- 카테고리 분석 -->
+    <div class="card p-6">
+      <h3 class="text-lg font-bold mb-5">카테고리별 지출</h3>
+      <div class="space-y-4">
+        <div v-for="(category, index) in categoryData" :key="index" :data-cat="category.name">
+          <div class="flex justify-between text-[15px] mb-2">
+            <span class="font-medium">{{ category.name }} <span class="t-sub text-[13px] num ml-1">{{ Math.round((category.amount / categoryData.reduce((sum, c) => sum + c.amount, 0)) * 100) }}%</span></span>
+            <span class="font-semibold num">{{ category.amount.toLocaleString() }}원</span>
+          </div>
+          <div class="h-2 rounded-full bg-[#eef0f4] overflow-hidden">
+            <div class="h-full rounded-full bar" :style="{ width: Math.min((category.amount / Math.max(...categoryData.map(c => c.amount)) * 100), 100) + '%' }"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -127,7 +115,7 @@
     <!-- 상세 내역 -->
     <div class="card p-6">
       <div class="flex justify-between items-center mb-6">
-        <h3 class="text-xl font-semibold text-gray-900">상세 내역</h3>
+        <h3 class="text-lg font-bold">상세 내역</h3>
         <div class="text-sm text-gray-600">
           선택: {{ selectedExpenses.length }}개
         </div>
@@ -154,19 +142,7 @@
               </div>
               <div class="text-sm text-gray-600">{{ formatDate(expense.date) }}</div>
               <div>
-                <span class="inline-block px-3 py-1 rounded-full text-xs font-medium text-white" :class="{
-                  'bg-orange-500': expense.category === '식비',
-                  'bg-blue-500': expense.category === '교통비',
-                  'bg-green-500': expense.category === '사무용품',
-                  'bg-purple-500': expense.category === '회식',
-                  'bg-red-500': expense.category === '공과금',
-                  'bg-yellow-600': expense.category === '유흥',
-                  'bg-indigo-500': expense.category === '교육',
-                  'bg-pink-500': expense.category === '의료',
-                  'bg-gray-500': expense.category === '기타'
-                }">
-                  {{ expense.category }}
-                </span>
+                <span class="chip" :data-cat="expense.category">{{ expense.category }}</span>
               </div>
               <div class="font-medium">{{ expense.description }}</div>
               <div class="text-sm">
@@ -174,7 +150,7 @@
                 <div v-if="expense.store_address" class="text-xs text-gray-500">{{ expense.store_address }}</div>
               </div>
               <div class="text-sm text-gray-600">{{ expense.store_phone_number || '-' }}</div>
-              <div class="text-right font-semibold text-red-600">₩{{ expense.amount.toLocaleString() }}</div>
+              <div class="text-right font-semibold num">{{ expense.amount.toLocaleString() }}원</div>
             </div>
           </div>
         </div>
@@ -194,23 +170,11 @@
                   </p>
                 </div>
               </div>
-              <span class="text-lg font-bold text-red-600">₩{{ expense.amount.toLocaleString() }}</span>
+              <span class="text-[16px] font-bold num whitespace-nowrap">{{ expense.amount.toLocaleString() }}원</span>
             </div>
             <div class="flex justify-between items-center">
               <span class="text-sm text-gray-600">{{ formatDate(expense.date) }}</span>
-              <span class="inline-block px-3 py-1 rounded-full text-xs font-medium text-white" :class="{
-                'bg-orange-500': expense.category === '식비',
-                'bg-blue-500': expense.category === '교통비',
-                'bg-green-500': expense.category === '사무용품',
-                'bg-purple-500': expense.category === '회식',
-                'bg-red-500': expense.category === '공과금',
-                'bg-yellow-600': expense.category === '유흥',
-                'bg-indigo-500': expense.category === '교육',
-                'bg-pink-500': expense.category === '의료',
-                'bg-gray-500': expense.category === '기타'
-              }">
-                {{ expense.category }}
-              </span>
+              <span class="chip" :data-cat="expense.category">{{ expense.category }}</span>
             </div>
           </div>
         </div>
@@ -221,15 +185,15 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- 부서별 지출 차트 -->
       <div class="card p-6">
-        <h3 class="text-xl font-semibold text-gray-900 mb-6">{{ getChartTitle('department') }}</h3>
+        <h3 class="text-lg font-bold mb-6">{{ getChartTitle('department') }}</h3>
         <div class="space-y-4">
           <div v-for="(dept, index) in departmentData" :key="index" class="space-y-2">
             <div class="flex justify-between items-center">
               <span class="font-medium text-gray-900">{{ dept.name }}</span>
-              <span class="font-semibold text-primary-600">₩{{ dept.amount.toLocaleString() }}</span>
+              <span class="font-semibold num">{{ dept.amount.toLocaleString() }}원</span>
             </div>
             <div class="w-full bg-gray-200 rounded-full h-2">
-              <div class="h-2 rounded-full bg-primary-600 transition-all duration-300"
+              <div class="h-2 rounded-full bg-[#2f54eb] transition-all duration-300"
                 :style="{ width: Math.min((dept.amount / Math.max(...departmentData.map(d => d.amount)) * 100), 100) + '%' }">
               </div>
             </div>
@@ -239,47 +203,16 @@
 
       <!-- 트렌드 차트 -->
       <div class="card p-6">
-        <h3 class="text-xl font-semibold text-gray-900 mb-6">{{ getChartTitle('trend') }}</h3>
+        <h3 class="text-lg font-bold mb-6">{{ getChartTitle('trend') }}</h3>
         <div class="h-48 flex items-end justify-between gap-2">
-          <div v-for="(period, index) in trendData" :key="index" class="flex flex-col items-center flex-1">
+          <div v-for="(period, index) in trendData" :key="index" class="flex flex-col items-center justify-end h-full flex-1">
             <div
-              class="w-full bg-gradient-to-t from-primary-600 to-primary-400 rounded-t transition-all duration-300 min-h-4"
+              class="w-full bg-[#2f54eb] rounded-t transition-all duration-300 min-h-4"
               :style="{ height: (period.amount / Math.max(...trendData.map(p => p.amount)) * 100) + '%' }"></div>
             <div class="text-xs text-gray-600 mt-2 text-center">
               <div class="font-medium">{{ period.label }}</div>
-              <div class="text-gray-500">₩{{ period.amount.toLocaleString() }}</div>
+              <div class="text-gray-500">{{ period.amount.toLocaleString() }}원</div>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 카테고리 분석 -->
-    <div class="card p-6">
-      <h3 class="text-xl font-semibold text-gray-900 mb-6">카테고리별 분석</h3>
-      <div class="space-y-4">
-        <div v-for="(category, index) in categoryData" :key="index" class="border border-gray-200 rounded-lg p-4">
-          <div class="flex justify-between items-center mb-2">
-            <span class="font-medium text-gray-900">{{ category.name }}</span>
-            <span class="font-semibold text-red-600">₩{{ category.amount.toLocaleString() }}</span>
-          </div>
-          <div class="flex items-center gap-4 mb-2">
-            <div class="flex-1 bg-gray-200 rounded-full h-2">
-              <div class="h-2 rounded-full bg-primary-600 transition-all duration-300"
-                :style="{ width: Math.min((category.amount / Math.max(...categoryData.map(c => c.amount)) * 100), 100) + '%' }">
-              </div>
-            </div>
-            <span class="text-sm font-medium text-gray-600">{{Math.round((category.amount / categoryData.reduce((sum,
-              c) => sum + c.amount, 0)) * 100)}}%</span>
-          </div>
-          <div class="text-right">
-            <span class="text-sm font-medium" :class="{
-              'text-red-600': category.trend > 0,
-              'text-green-600': category.trend < 0,
-              'text-gray-600': category.trend === 0
-            }">
-              {{ category.trend > 0 ? '+' : '' }}{{ category.trend }}%
-            </span>
           </div>
         </div>
       </div>

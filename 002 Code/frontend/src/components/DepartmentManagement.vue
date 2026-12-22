@@ -7,8 +7,7 @@
 
     <!-- 사용자 자치기구 정보 -->
     <div v-if="!userInfo?.organizationName" class="empty-state">
-      <div class="empty-icon">🏛️</div>
-      <h3>자치기구 정보가 없습니다</h3>
+            <h3>자치기구 정보가 없습니다</h3>
       <p>회원가입 시 자치기구 정보를 입력해주세요.</p>
     </div>
 
@@ -80,7 +79,7 @@
               <button class="btn-secondary" @click="openExpensePreview">조회</button>
             </div>
             <div class="flex gap-2">
-              <button class="btn-primary" @click="createShareQR" v-if="!readOnly">🔗 QR 공유</button>
+              <button class="btn-primary" @click="createShareQR" v-if="!readOnly"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5L12 4l4 3.5M5 13v6h14v-6"/></svg> QR 공유</button>
             </div>
         </div>
       </div>
@@ -308,12 +307,19 @@ export default {
         const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(shareUrl)}`
         const w = window.open('', '_blank')
         if (w) {
-          w.document.write(`<div style="font-family:sans-serif;text-align:center;padding:20px">
-            <h3>자치기구관리 QR 공유</h3>
-            <p><a href="${shareUrl}" target="_blank">링크 열기</a></p>
-            <img src="${qrUrl}" alt="QR Code" />
-            <p style="margin-top:10px;font-size:12px;color:#666">URL: ${shareUrl}</p>
-          </div>`)
+          w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>자치기구관리 QR 공유</title><style>
+            *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#f4f5f7;color:#191f28;font-family:Pretendard,system-ui,sans-serif;letter-spacing:-.01em}
+            main{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:420px;margin:auto;padding:24px 20px;text-align:center}
+            h1{margin:0 0 8px;font-size:24px;letter-spacing:-.03em}p{margin:0;color:#6b7684;font-size:15px;line-height:1.5}
+            .qr{margin:24px 0 16px;padding:32px 20px 24px;border-radius:20px;background:#fff}.qr img{display:block;width:210px;height:210px;margin:0 auto 20px}
+            .url{padding:12px 14px;border-radius:12px;background:#f4f5f7;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+            a{display:block;padding:17px;border-radius:12px;background:#2f54eb;color:#fff;font-weight:600;font-size:17px;text-decoration:none}
+          </style></head><body><main>
+            <h1>자치기구관리 QR 공유</h1>
+            <p>QR을 찍으면 로그인 없이<br>지출 내역을 볼 수 있어요</p>
+            <div class="qr"><img src="${qrUrl}" alt="QR Code" /><div class="url">${shareUrl}</div></div>
+            <a href="${shareUrl}" target="_blank">링크 열기</a>
+          </main></body></html>`)
           w.document.close()
         }
       } catch (e) {
@@ -342,7 +348,7 @@ export default {
 
 <style scoped>
 .autonomous-management {
-  padding: 2rem;
+  padding: 0;
 }
 
 /* 페이지 헤더 */
@@ -351,14 +357,14 @@ export default {
 }
 
 .page-title {
-  color: #2c3e50;
+  color: #191f28;
   font-size: 2rem;
   font-weight: 700;
   margin: 0;
 }
 
 .section-header {
-  color: #2c3e50;
+  color: #191f28;
   font-size: 1.3rem;
   font-weight: 600;
   margin-bottom: 1rem;
@@ -375,7 +381,6 @@ export default {
   padding: 4rem 2rem;
   background: white;
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
 .empty-icon {
@@ -384,13 +389,13 @@ export default {
 }
 
 .empty-state h3 {
-  color: #2c3e50;
+  color: #191f28;
   font-size: 1.5rem;
   margin-bottom: 0.5rem;
 }
 
 .empty-state p {
-  color: #64748b;
+  color: #6b7684;
   font-size: 1rem;
 }
 
@@ -398,19 +403,17 @@ export default {
 .organization-card {
   background: white;
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   overflow: hidden;
-  border: 2px solid transparent;
 }
 
 .my-org-card {
-  border: 2px solid #667eea;
+  border: 0;
 }
 
 /* 카드 헤더 */
 .card-header {
   padding: 1.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #2f54eb;
   color: white;
   display: flex;
   justify-content: space-between;
@@ -442,11 +445,10 @@ export default {
 
 .status-badge {
   padding: 6px 12px;
-  border-radius: 20px;
+  border-radius: 8px;
   font-size: 0.8rem;
   font-weight: 600;
   background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 /* 조직 정보 섹션 */
@@ -469,14 +471,14 @@ export default {
 
 .info-label {
   font-size: 0.85rem;
-  color: #64748b;
+  color: #6b7684;
   font-weight: 500;
 }
 
 .info-value {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: #191f28;
 }
 
 /* 임원 섹션 */
@@ -488,7 +490,7 @@ export default {
   margin: 0 0 1rem 0;
   font-size: 1rem;
   font-weight: 600;
-  color: #374151;
+  color: #191f28;
 }
 
 .officers-list {
@@ -506,19 +508,19 @@ export default {
 
 .officer-name {
   font-weight: 500;
-  color: #1e293b;
+  color: #191f28;
 }
 
 .officer-role {
   font-size: 0.85rem;
-  color: #64748b;
+  color: #6b7684;
   background: #f1f5f9;
   padding: 2px 8px;
   border-radius: 12px;
 }
 
 .loading-text, .empty-officers {
-  color: #64748b;
+  color: #6b7684;
   font-size: 0.9rem;
   text-align: center;
   padding: 1rem 0;
@@ -527,28 +529,18 @@ export default {
 /* 그리드 */
 .organizations-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
   gap: 1.5rem;
 }
 
 /* 반응형 디자인 */
 @media (max-width: 768px) {
-  .autonomous-management {
-    padding: 1rem;
-  }
-
   .page-title {
     font-size: 1.5rem;
   }
 
   .info-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .card-header {
-    flex-direction: column;
-    gap: 1rem;
-    align-items: stretch;
+    grid-template-columns: 1fr 1fr;
   }
 
   .org-main-info {

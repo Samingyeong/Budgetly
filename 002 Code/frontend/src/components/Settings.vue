@@ -2,13 +2,13 @@
   <div class="settings max-w-6xl mx-auto">
     <div class="page-header">
       <h2>설정</h2>
-      <button class="save-all-btn" @click="saveAllSettings">💾 모든 설정 저장</button>
+      <button class="save-all-btn" @click="saveAllSettings">모든 설정 저장</button>
     </div>
 
     <div class="settings-container">
       <!-- 사용자 정보 -->
       <div class="settings-section">
-        <h3>👤 사용자 정보</h3>
+        <h3>사용자 정보</h3>
         <div class="user-info-card">
           <div class="user-avatar">
             <span class="avatar-text">{{ userInfo?.name?.charAt(0) || 'U' }}</span>
@@ -186,7 +186,7 @@
 
         <div class="setting-item">
           <button class="change-password-btn" @click="showPasswordModal = true">
-            🔒 비밀번호 변경
+            비밀번호 변경
           </button>
         </div>
       </div>
@@ -206,10 +206,10 @@
         <div class="setting-item">
           <div class="data-actions">
             <button class="export-btn" @click="exportData">
-              📤 데이터 내보내기
+              데이터 내보내기
             </button>
             <button class="backup-btn" @click="backupData">
-              💾 백업 생성
+              백업 생성
             </button>
           </div>
         </div>
@@ -221,10 +221,10 @@
           </p>
           <div class="danger-actions">
             <button class="danger-btn" @click="resetSettings">
-              🔄 설정 초기화
+              설정 초기화
             </button>
             <button class="danger-btn" @click="clearAllData">
-              🗑️ 모든 데이터 삭제
+              모든 데이터 삭제
             </button>
           </div>
         </div>
@@ -403,24 +403,26 @@ export default {
 }
 
 .page-header h2 {
-  color: #2c3e50;
-  font-size: 1.8rem;
+  color: #191f28;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   margin: 0;
 }
 
 .save-all-btn {
-  background: #4caf50;
+  background: #2f54eb;
   color: white;
   border: none;
   padding: 12px 20px;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
   font-weight: 600;
   transition: background 0.3s ease;
 }
 
 .save-all-btn:hover {
-  background: #45a049;
+  background: #2443c4;
 }
 
 .settings-container {
@@ -433,15 +435,13 @@ export default {
   background: white;
   border-radius: 12px;
   padding: 2rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .settings-section h3 {
-  color: #2c3e50;
+  color: #191f28;
   margin: 0 0 1.5rem 0;
   font-size: 1.3rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px solid #e3f2fd;
+  font-weight: 700;
 }
 
 /* 사용자 정보 카드 스타일 */
@@ -450,10 +450,9 @@ export default {
   align-items: center;
   gap: 1.5rem;
   padding: 1.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #2f54eb;
   border-radius: 12px;
   color: white;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
 }
 
 .user-avatar {
@@ -520,7 +519,7 @@ export default {
 }
 
 .label-text {
-  color: #2c3e50;
+  color: #191f28;
   font-weight: 500;
   font-size: 0.95rem;
 }
@@ -528,8 +527,9 @@ export default {
 .setting-input,
 .setting-select {
   padding: 12px 16px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  border: 1px solid #e1e4ea;
+  border-radius: 12px;
+  background: white;
   font-size: 1rem;
   transition: border-color 0.3s ease;
 }
@@ -537,12 +537,12 @@ export default {
 .setting-input:focus,
 .setting-select:focus {
   outline: none;
-  border-color: #1976d2;
+  border-color: #2f54eb;
 }
 
 .setting-description {
   font-size: 0.85rem;
-  color: #666;
+  color: #6b7684;
   margin-top: 0.25rem;
 }
 
@@ -576,8 +576,8 @@ export default {
 }
 
 .setting-checkbox:checked+.checkmark {
-  background: #1976d2;
-  border-color: #1976d2;
+  background: #2f54eb;
+  border-color: #2f54eb;
 }
 
 .setting-checkbox:checked+.checkmark:after {
@@ -593,23 +593,23 @@ export default {
 }
 
 .checkbox-text {
-  color: #2c3e50;
+  color: #191f28;
   font-weight: 500;
 }
 
 .change-password-btn {
-  background: #ff9800;
-  color: white;
+  background: #eef0f4;
+  color: #333d4b;
   border: none;
   padding: 12px 20px;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
   font-weight: 600;
   transition: background 0.3s ease;
 }
 
 .change-password-btn:hover {
-  background: #f57c00;
+  background: #e3e6ec;
 }
 
 .data-actions {
@@ -620,11 +620,11 @@ export default {
 
 .export-btn,
 .backup-btn {
-  background: #1976d2;
+  background: #2f54eb;
   color: white;
   border: none;
   padding: 12px 20px;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
   font-weight: 600;
   transition: background 0.3s ease;
@@ -632,24 +632,24 @@ export default {
 
 .export-btn:hover,
 .backup-btn:hover {
-  background: #1565c0;
+  background: #2443c4;
 }
 
 .danger-zone {
-  border: 2px solid #ffebee;
-  border-radius: 8px;
+  border: 1px solid #fbd5d2;
+  border-radius: 12px;
   padding: 1.5rem;
   background: #fafafa;
 }
 
 .danger-zone h4 {
-  color: #f44336;
+  color: #d92d20;
   margin: 0 0 0.5rem 0;
   font-size: 1.1rem;
 }
 
 .danger-description {
-  color: #666;
+  color: #6b7684;
   margin: 0 0 1rem 0;
   font-size: 0.9rem;
 }
@@ -661,7 +661,7 @@ export default {
 }
 
 .danger-btn {
-  background: #f44336;
+  background: #d92d20;
   color: white;
   border: none;
   padding: 10px 16px;
@@ -673,7 +673,7 @@ export default {
 }
 
 .danger-btn:hover {
-  background: #d32f2f;
+  background: #b42318;
 }
 
 /* 모달 스타일 */
@@ -699,7 +699,7 @@ export default {
 }
 
 .modal-content h3 {
-  color: #2c3e50;
+  color: #191f28;
   margin: 0 0 1.5rem 0;
   font-size: 1.5rem;
 }
@@ -711,14 +711,14 @@ export default {
 .form-group label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #2c3e50;
+  color: #191f28;
   font-weight: 500;
 }
 
 .form-group input {
   width: 100%;
   padding: 12px;
-  border: 1px solid #ddd;
+  border: 1px solid #e1e4ea;
   border-radius: 6px;
   font-size: 1rem;
 }
@@ -742,7 +742,7 @@ export default {
 
 .cancel-btn {
   background: #f5f5f5;
-  color: #666;
+  color: #6b7684;
 }
 
 .cancel-btn:hover {
@@ -750,12 +750,12 @@ export default {
 }
 
 .save-btn {
-  background: #1976d2;
+  background: #2f54eb;
   color: white;
 }
 
 .save-btn:hover {
-  background: #1565c0;
+  background: #2443c4;
 }
 
 /* PC 최적화 (1200px 이상) */
@@ -890,10 +890,6 @@ export default {
 
 /* 소형 모바일 (480px 이하) */
 @media (max-width: 480px) {
-  .page-header h2 {
-    font-size: 1.5rem;
-  }
-
   .settings-section {
     padding: 1.2rem;
   }
