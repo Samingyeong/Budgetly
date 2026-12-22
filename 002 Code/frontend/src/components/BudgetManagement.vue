@@ -1,11 +1,11 @@
 <template>
-  <div class="space-y-8 max-w-6xl mx-auto">
+  <div class="space-y-4 lg:space-y-6 max-w-6xl mx-auto">
     <!-- 페이지 헤더 -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">예산 관리</h2>
+      <h2 class="t-title">예산 관리</h2>
       <div class="flex gap-2 w-full sm:w-auto">
         <button class="btn-secondary flex items-center gap-2" @click="migrateToOrganization" v-if="budgets.length > 0">
-          🔄 조직 공유로 전환
+          조직 공유로 전환
         </button>
         <button class="btn-primary flex items-center gap-2" @click="showAddModal = true">
           <span class="text-lg">+</span>
@@ -14,36 +14,27 @@
       </div>
     </div>
 
-    <!-- 통계 카드 -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div
-        class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-blue-200 hover:shadow-lg transition-all duration-200">
-        <div class="mb-4">
-          <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">총 예산</p>
-          <p class="text-xl font-bold text-gray-900">₩{{ totalBudget.toLocaleString() }}</p>
-        </div>
+    <!-- 요약 -->
+    <div class="card p-6 lg:flex lg:items-end lg:justify-between">
+      <div>
+        <p class="text-sm t-sub">남은 예산</p>
+        <p class="num text-[34px] leading-tight font-bold mt-1">{{ remainingBudget.toLocaleString() }}<span class="text-xl font-semibold ml-0.5">원</span></p>
       </div>
-
-      <div
-        class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-red-200 hover:shadow-lg transition-all duration-200">
-        <div class="mb-4">
-          <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">사용된 예산</p>
-          <p class="text-xl font-bold text-red-600">₩{{ usedBudget.toLocaleString() }}</p>
+      <dl class="mt-5 pt-4 border-t border-gray-100 grid grid-cols-2 gap-4 lg:mt-0 lg:pt-0 lg:border-0 lg:gap-12">
+        <div>
+          <dt class="text-[13px] t-sub">총 예산</dt>
+          <dd class="num text-[17px] font-semibold mt-0.5">{{ totalBudget.toLocaleString() }}원</dd>
         </div>
-      </div>
-
-      <div
-        class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-green-200 hover:shadow-lg transition-all duration-200">
-        <div class="mb-4">
-          <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">남은 예산</p>
-          <p class="text-xl font-bold text-green-600">₩{{ remainingBudget.toLocaleString() }}</p>
+        <div>
+          <dt class="text-[13px] t-sub">사용된 예산</dt>
+          <dd class="num text-[17px] font-semibold mt-0.5">{{ usedBudget.toLocaleString() }}원</dd>
         </div>
-      </div>
+      </dl>
     </div>
 
     <!-- 부서별 예산 현황 -->
-    <div class="bg-white rounded-2xl p-6 border border-gray-100">
-      <h3 class="text-xl font-bold text-gray-900 mb-6">부서별 예산 현황</h3>
+    <div class="card p-6">
+      <h3 class="text-lg font-bold mb-5">부서별 예산 현황</h3>
 
       <!-- 예산 목록이 비어있을 때 -->
       <div v-if="budgets.length === 0 && !isLoading" class="text-center py-16">
@@ -56,67 +47,46 @@
       </div>
 
       <!-- 예산 목록 -->
-      <div v-else class="space-y-4">
-        <div v-for="budget in budgets" :key="budget.id"
-          class="border border-gray-200 rounded-2xl p-6 hover:border-blue-300 hover:shadow-md transition-all duration-200">
-          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-4">
-            <div class="flex-1">
-              <h4 class="text-lg font-semibold text-gray-900 mb-1">{{ budget.name }}</h4>
-              <p class="text-sm text-gray-600">{{ budget.category }}</p>
+      <div v-else class="divide-y divide-gray-100">
+        <div v-for="budget in budgets" :key="budget.id" class="py-5 first:pt-0 last:pb-0">
+          <div class="flex items-start justify-between gap-4 mb-3">
+            <div class="min-w-0">
+              <h4 class="font-semibold text-[16px]">{{ budget.name }}</h4>
+              <p class="text-[13px] t-sub mt-0.5">{{ budget.category }}</p>
             </div>
-            <div class="flex flex-col sm:flex-row gap-4 lg:gap-8">
-              <div class="text-center">
-                <span class="text-sm text-gray-600 block">배정</span>
-                <span class="text-lg font-semibold text-gray-900">₩{{ budget.amount.toLocaleString() }}</span>
-              </div>
-              <div class="text-center">
-                <span class="text-sm text-gray-600 block">사용</span>
-                <span class="text-lg font-semibold text-red-600">₩{{ budget.spent.toLocaleString() }}</span>
-              </div>
-              <div class="flex gap-2">
-                <button @click="editBudget(budget)"
-                  class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded hover:bg-blue-200">
-                  수정
-                </button>
-                <button @click="deleteBudget(budget.id)"
-                  class="px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200">
-                  삭제
-                </button>
-              </div>
+            <div class="flex gap-1 shrink-0">
+              <button @click="editBudget(budget)" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-gray-100 hover:bg-gray-200">수정</button>
+              <button @click="deleteBudget(budget.id)" class="px-3 py-1.5 text-sm font-medium rounded-lg text-red-600 hover:bg-red-50">삭제</button>
             </div>
           </div>
-          <div class="w-full bg-gray-200 rounded-full h-2">
-            <div class="h-2 rounded-full transition-all duration-300" :class="{
-              'bg-green-500': (budget.spent / budget.amount) < 0.7,
-              'bg-yellow-500': (budget.spent / budget.amount) >= 0.7 && (budget.spent / budget.amount) < 0.9,
-              'bg-red-500': (budget.spent / budget.amount) >= 0.9
+          <div class="h-2.5 rounded-full bg-[#eef0f4] overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300" :class="{
+              'bg-[#2f54eb]': (budget.spent / budget.amount) < 0.7,
+              'bg-amber-500': (budget.spent / budget.amount) >= 0.7 && (budget.spent / budget.amount) < 0.9,
+              'bg-red-600': (budget.spent / budget.amount) >= 0.9
             }" :style="{ width: Math.min((budget.spent / budget.amount * 100), 100) + '%' }"></div>
           </div>
-          <div class="flex justify-between items-center mt-2">
-            <span class="text-sm text-gray-600">
-              사용률: {{ Math.round((budget.spent / budget.amount) * 100) }}%
-            </span>
-            <span class="text-sm font-medium text-gray-900">
-              남은 예산: ₩{{ budget.remaining.toLocaleString() }}
-            </span>
+          <div class="flex justify-between gap-4 mt-2 text-[13px] num">
+            <span class="t-sub">{{ budget.amount.toLocaleString() }}원 중 {{ budget.spent.toLocaleString() }}원 사용 ({{ Math.round((budget.spent / budget.amount) * 100) }}%)</span>
+            <span class="font-semibold whitespace-nowrap">{{ budget.remaining.toLocaleString() }}원 남음</span>
           </div>
         </div>
       </div>
     </div>
 
     <!-- 예산 추가/수정 모달 -->
-    <div v-if="showAddModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-strong">
+    <div v-if="showAddModal" class="!m-0 fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-2xl p-6 max-w-md w-full">
         <h3 class="text-xl font-bold text-gray-900 mb-6">
           {{ editingBudget ? '예산 수정' : '새 예산 추가' }}
         </h3>
         <form @submit.prevent="saveBudget" class="space-y-4">
           <div>
-            <label class="block text-sm font-semibold text-gray-900 mb-2">예산 이름</label>
+            <label class="block text-[13px] font-medium t-sub mb-1.5">예산 이름</label>
             <input v-model="budgetForm.name" type="text" required class="input-field" placeholder="예: 마케팅 부서, IT 부서" />
           </div>
           <div>
-            <label class="block text-sm font-semibold text-gray-900 mb-2">카테고리</label>
+            <label class="block text-[13px] font-medium t-sub mb-1.5">카테고리</label>
             <select v-model="budgetForm.category" class="input-field">
               <option value="전체">전체</option>
               <option value="식비">식비</option>
@@ -128,7 +98,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-sm font-semibold text-gray-900 mb-2">예산 금액 (원)</label>
+            <label class="block text-[13px] font-medium t-sub mb-1.5">예산 금액 (원)</label>
             <input v-model.number="budgetForm.amount" type="number" required min="1" class="input-field"
               placeholder="1000000" />
           </div>

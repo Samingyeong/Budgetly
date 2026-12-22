@@ -1,10 +1,10 @@
 <template>
-  <div class="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+  <div class="min-h-screen bg-[#f4f5f7] flex items-center justify-center p-4">
     <div class="max-w-md w-full">
       <!-- 로고 및 제목 -->
       <div class="text-center mb-8">
 
-        <h1 class="text-5xl font-bold mb-2" style="color: #3e56f6;">Budgetly</h1>
+        <h1 class="text-5xl font-bold mb-2" style="color: #2f54eb;">Budgetly</h1>
       </div>
 
       <!-- 로그인/회원가입 폼 -->
@@ -44,8 +44,8 @@
                 class="input-field pr-12" placeholder="비밀번호를 입력하세요" />
               <button type="button" @click="showPassword = !showPassword"
                 class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors duration-200">
-                <span v-if="showPassword" class="text-xl">👁️</span>
-                <span v-else class="text-xl">👁️‍🗨️</span>
+                <span v-if="showPassword"><svg class="w-5 h-5 t-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                <span v-else><svg class="w-5 h-5 t-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></span>
               </button>
             </div>
           </div>

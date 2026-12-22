@@ -3,33 +3,44 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    font-family: 'Inter', system-ui, sans-serif;
-  }
-  
-  body {
-    @apply bg-gray-50 text-gray-900;
-  }
+  html { font-family: 'Pretendard', system-ui, sans-serif; letter-spacing: -0.01em; }
+  body { background: #f4f5f7; color: #191f28; }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-semibold py-3 px-6 rounded-2xl transition-all duration-200 shadow-sm hover:shadow-md;
+    @apply inline-flex items-center justify-center gap-2 text-white font-semibold h-12 px-5 rounded-xl transition-colors duration-150;
+    background: #2f54eb;
   }
-  
+  .btn-primary:hover { background: #2443c4; }
   .btn-secondary {
-    @apply bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-700 font-semibold py-3 px-6 rounded-2xl transition-all duration-200;
+    @apply inline-flex items-center justify-center gap-2 font-semibold h-12 px-5 rounded-xl transition-colors duration-150;
+    background: #eef0f4;
+    color: #333d4b;
   }
-  
-  .card {
-    @apply bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200;
-  }
-  
+  .btn-secondary:hover { background: #e3e6ec; }
+  .card { @apply bg-white rounded-2xl; }
   .input-field {
-    @apply w-full px-4 py-4 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-gray-50 focus:bg-white;
+    @apply w-full h-12 px-4 rounded-xl border bg-white text-[15px] transition-colors duration-150;
+    border-color: #e1e4ea;
   }
-  
-  .sidebar-transition {
-    @apply transition-all duration-300 ease-in-out;
-  }
+  .input-field:focus { outline: 2px solid #2f54eb; outline-offset: -1px; }
+  .sidebar-transition { @apply transition-all duration-300 ease-in-out; }
+
+  .t-title { @apply text-[26px] font-bold; letter-spacing: -0.03em; }
+  .t-sub { color: #6b7684; }
+  .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+  /* 카테고리 색: 한 곳에서 관리 */
+  [data-cat] { --c: #4e5968; --b: #eef0f4; }
+  [data-cat='식비'] { --c: #c2540a; --b: #fff1e6; }
+  [data-cat='회식'] { --c: #7b3fc4; --b: #f4edfd; }
+  [data-cat='교통비'] { --c: #2456c9; --b: #e9f0ff; }
+  [data-cat='사무용품'] { --c: #157a4b; --b: #e6f6ee; }
+  [data-cat='공과금'] { --c: #c0343a; --b: #fdecec; }
+  [data-cat='유흥'] { --c: #8a6100; --b: #fdf4d9; }
+  [data-cat='교육'] { --c: #4147b5; --b: #ededfb; }
+  [data-cat='의료'] { --c: #b8306f; --b: #fdebf3; }
+  .chip { @apply inline-block px-2 py-0.5 rounded-md text-xs font-semibold whitespace-nowrap; color: var(--c); background: var(--b); }
+  .bar { background: var(--c); }
 }

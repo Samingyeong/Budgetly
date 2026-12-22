@@ -1,51 +1,44 @@
 <template>
-  <div class="space-y-8 max-w-6xl mx-auto">
+  <div class="space-y-4 lg:space-y-6 max-w-6xl mx-auto pb-24 lg:pb-0">
     <!-- 페이지 헤더 -->
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-      <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">지출 내역</h2>
-      <div class="flex flex-col sm:flex-row gap-4">
-        <select v-model="selectedPeriod" class="input-field w-full sm:w-auto">
+    <div class="flex items-center justify-between gap-4">
+      <h2 class="t-title">지출 내역</h2>
+      <div class="flex gap-3">
+        <select v-model="selectedPeriod" class="input-field !h-10 !w-auto !px-3 font-medium lg:!h-12">
           <option value="this-month">이번 달</option>
           <option value="last-month">지난 달</option>
           <option value="this-year">올해</option>
         </select>
-        <button class="btn-primary flex items-center gap-2 w-full sm:w-auto" @click="showOcrModal = true">
-          <span class="text-lg">+</span>
-          지출 등록 (OCR)
-        </button>
+        <button class="btn-primary hidden lg:inline-flex" @click="showOcrModal = true"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9h8M8 12h8M8 15h5"/></svg> 영수증 등록</button>
       </div>
     </div>
 
-    <!-- 요약 카드 -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div
-        class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-red-200 hover:shadow-lg transition-all duration-200">
-        <div class="mb-4">
-          <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">총 지출</p>
-          <p class="text-xl font-bold text-red-600">₩{{ totalExpense.toLocaleString() }}</p>
-        </div>
+    <!-- 요약 -->
+    <div class="card p-6 lg:flex lg:items-end lg:justify-between">
+      <div>
+        <p class="text-sm t-sub">총 지출</p>
+        <p class="num text-[34px] leading-tight font-bold mt-1">{{ totalExpense.toLocaleString() }}<span class="text-xl font-semibold ml-0.5">원</span></p>
       </div>
-      <div
-        class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-blue-200 hover:shadow-lg transition-all duration-200">
-        <div class="mb-4">
-          <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">평균 지출</p>
-          <p class="text-xl font-bold text-blue-600">₩{{ avgExpense.toLocaleString() }}</p>
+      <dl class="mt-5 pt-4 border-t border-gray-100 grid grid-cols-2 gap-4 lg:mt-0 lg:pt-0 lg:border-0 lg:gap-12">
+        <div>
+          <dt class="text-[13px] t-sub">평균 지출</dt>
+          <dd class="num text-[17px] font-semibold mt-0.5">{{ avgExpense.toLocaleString() }}원</dd>
         </div>
-      </div>
-      <div
-        class="bg-white rounded-2xl p-6 border border-gray-100 hover:border-green-200 hover:shadow-lg transition-all duration-200">
-        <div class="mb-4">
-          <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">지출 건수</p>
-          <p class="text-xl font-bold text-green-600">{{ expenses.length }}건</p>
+        <div>
+          <dt class="text-[13px] t-sub">지출 건수</dt>
+          <dd class="num text-[17px] font-semibold mt-0.5">{{ expenses.length }}건</dd>
         </div>
-      </div>
+      </dl>
     </div>
 
     <!-- 필터 -->
-    <div class="flex flex-col sm:flex-row gap-4">
-      <input v-model="searchQuery" type="text" placeholder="지출 내역 검색..." class="input-field flex-1">
-      <select v-model="selectedCategory" class="input-field w-full sm:w-48">
-        <option value="">모든 카테고리</option>
+    <div class="flex gap-2">
+      <div class="relative flex-1">
+        <span class="absolute left-3.5 top-3.5 t-sub"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span>
+        <input v-model="searchQuery" type="text" placeholder="지출 내역 검색" class="input-field !pl-11">
+      </div>
+      <select v-model="selectedCategory" class="input-field !w-32 sm:!w-48">
+        <option value="">전체</option>
         <option value="식비">식비</option>
         <option value="교통비">교통비</option>
         <option value="사무용품">사무용품</option>
@@ -55,7 +48,7 @@
     </div>
 
     <!-- 지출 목록 -->
-    <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+    <div class="card overflow-hidden">
       <!-- 데스크톱 테이블 -->
       <div class="hidden lg:block">
         <div class="grid grid-cols-8 gap-4 p-4 bg-gray-50 font-semibold text-gray-700 border-b">
@@ -73,34 +66,22 @@
             class="grid grid-cols-8 gap-4 p-4 hover:bg-gray-50 transition-colors duration-200">
             <div class="text-sm text-gray-600">{{ formatDate(expense.date) }}</div>
             <div>
-              <span class="inline-block px-3 py-1 rounded-full text-xs font-medium text-white" :class="{
-                'bg-orange-500': expense.category === '식비',
-                'bg-blue-500': expense.category === '교통비',
-                'bg-green-500': expense.category === '사무용품',
-                'bg-purple-500': expense.category === '회식',
-                'bg-red-500': expense.category === '공과금',
-                'bg-yellow-600': expense.category === '유흥',
-                'bg-indigo-500': expense.category === '교육',
-                'bg-pink-500': expense.category === '의료',
-                'bg-gray-500': expense.category === '기타'
-              }">
-                {{ expense.category }}
-              </span>
+              <span class="chip" :data-cat="expense.category">{{ expense.category }}</span>
             </div>
             <div class="font-medium">{{ expense.description || expense.store_name }}</div>
             <div class="text-sm font-medium text-gray-900">{{ expense.store_name }}</div>
             <div class="text-sm text-gray-600">{{ expense.store_address || '-' }}</div>
             <div class="text-sm text-gray-600">{{ expense.store_phone_number || '-' }}</div>
-            <div class="text-right font-semibold text-red-600">₩{{ expense.amount.toLocaleString() }}</div>
+            <div class="text-right font-semibold num">{{ expense.amount.toLocaleString() }}원</div>
             <div class="text-right">
               <div class="flex gap-2 justify-end">
                 <button @click="openEditModal(expense)"
-                  class="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded-lg transition-colors duration-200"
+                  class="px-3 py-1 bg-gray-100 hover:bg-gray-200 text-sm rounded-lg transition-colors duration-200"
                   title="수정">
                   수정
                 </button>
                 <button @click="deleteExpense(expense.id)"
-                  class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white text-sm rounded-lg transition-colors duration-200"
+                  class="px-3 py-1 text-red-600 hover:bg-red-50 text-sm rounded-lg transition-colors duration-200"
                   title="삭제">
                   삭제
                 </button>
@@ -110,85 +91,62 @@
         </div>
       </div>
 
-      <!-- 모바일 카드 -->
-      <div class="lg:hidden space-y-4 p-4">
+      <!-- 모바일 목록 -->
+      <div class="lg:hidden divide-y divide-gray-100">
         <div v-for="expense in filteredExpenses" :key="expense.id" class="relative overflow-hidden">
-          <!-- 배경 액션 버튼들 (1행 2열) -->
-          <div class="absolute inset-0 bg-gray-100 rounded-lg flex items-stretch justify-end">
-            <button @click="openEditModal(expense)"
-              class="w-24 bg-blue-500 hover:bg-blue-600 text-white transition-colors duration-200 flex items-center justify-center text-sm font-medium"
-              title="수정">
-              수정
-            </button>
-            <button @click="deleteExpense(expense.id)"
-              class="w-24 bg-red-500 hover:bg-red-600 text-white rounded-r-lg transition-colors duration-200 flex items-center justify-center text-sm font-medium"
-              title="삭제">
-              삭제
-            </button>
+          <!-- 밀어서 보이는 버튼 -->
+          <div class="absolute inset-0 flex items-stretch justify-end" :class="{ invisible: swipedExpenseId !== expense.id }">
+            <button @click="openEditModal(expense)" class="w-24 bg-gray-600 text-white text-sm font-semibold" title="수정">수정</button>
+            <button @click="deleteExpense(expense.id)" class="w-24 bg-red-600 text-white text-sm font-semibold" title="삭제">삭제</button>
           </div>
 
-          <!-- 메인 카드 (스와이프 가능) -->
-          <div
-            class="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-soft transition-all duration-200 transform"
+          <!-- 지출 한 줄 (스와이프 가능) -->
+          <div class="relative bg-white px-5 py-4 flex gap-4 justify-between transition-transform duration-200"
             :class="{ '-translate-x-48': swipedExpenseId === expense.id }" :data-expense-id="expense.id"
             @touchstart="handleTouchStart($event, expense.id)" @touchmove="handleTouchMove" @touchend="handleTouchEnd"
             @click="handleCardClick(expense.id)">
-
-            <div class="flex justify-between items-start mb-3">
-              <div class="flex-1 pr-4">
-                <h4 class="font-semibold text-gray-900">{{ expense.description || expense.store_name }}</h4>
-                <p class="text-sm text-gray-700">{{ expense.store_name }}</p>
-                <p v-if="expense.store_address" class="text-xs text-gray-500 mt-1">{{ expense.store_address }}</p>
-                <p v-if="expense.store_phone_number" class="text-xs text-gray-500">{{ expense.store_phone_number }}</p>
-              </div>
-              <span class="text-lg font-bold text-red-600 whitespace-nowrap">₩{{ expense.amount.toLocaleString()
-              }}</span>
+            <div class="min-w-0">
+              <h4 class="font-semibold text-[16px] truncate">{{ expense.description || expense.store_name }}</h4>
+              <p class="text-[13px] t-sub mt-0.5 truncate">{{ expense.store_name }}</p>
+              <p v-if="expense.store_address" class="text-[13px] t-sub truncate">{{ expense.store_address }}</p>
+              <p v-if="expense.store_phone_number" class="text-[13px] t-sub">{{ expense.store_phone_number }}</p>
             </div>
-
-            <div class="flex justify-between items-end">
-              <span class="text-sm text-gray-600">{{ formatDate(expense.date) }}</span>
-              <span class="inline-block px-3 py-1 rounded-full text-xs font-medium text-white" :class="{
-                'bg-orange-500': expense.category === '식비',
-                'bg-blue-500': expense.category === '교통비',
-                'bg-green-500': expense.category === '사무용품',
-                'bg-purple-500': expense.category === '회식',
-                'bg-red-500': expense.category === '공과금',
-                'bg-yellow-600': expense.category === '유흥',
-                'bg-indigo-500': expense.category === '교육',
-                'bg-pink-500': expense.category === '의료',
-                'bg-gray-500': expense.category === '기타'
-              }">
-                {{ expense.category }}
-              </span>
+            <div class="text-right shrink-0">
+              <p class="num text-[16px] font-bold">{{ expense.amount.toLocaleString() }}원</p>
+              <p class="text-[13px] t-sub mt-0.5 mb-1.5">{{ formatDate(expense.date) }}</p>
+              <span class="chip" :data-cat="expense.category">{{ expense.category }}</span>
             </div>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- 모바일 등록 버튼 -->
+    <div class="lg:hidden fixed inset-x-0 bottom-0 z-30 p-4 bg-gradient-to-t from-[#f4f5f7] via-[#f4f5f7]">
+      <button class="btn-primary w-full !h-14 text-[17px]" @click="showOcrModal = true"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9h8M8 12h8M8 15h5"/></svg> 영수증 등록</button>
+    </div>
+
     <!-- OCR 등록 모달 -->
-    <div v-if="showOcrModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-strong">
+    <div v-if="showOcrModal" class="!m-0 fixed inset-0 bg-black bg-opacity-50 flex items-end sm:items-center justify-center z-50 sm:p-4">
+      <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
         <!-- 모달 헤더 -->
-        <div class="flex items-center justify-between p-6 border-b border-gray-200 bg-gray-50 rounded-t-2xl">
+        <div class="flex items-center justify-between p-6 border-b border-gray-200 rounded-t-2xl">
           <h2 class="flex items-center gap-3 text-xl font-semibold text-gray-900">
-            <span class="text-2xl">📷</span>
-            지출 등록 (OCR)
+            영수증 등록
           </h2>
           <button
             class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-200 transition-colors duration-200"
             @click="closeOcrModal">
-            <span class="text-xl">&times;</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
 
         <div class="p-6 space-y-6">
           <!-- 영수증 업로드 섹션 -->
           <div>
-            <label class="block text-lg font-semibold text-gray-900 mb-3">영수증 업로드</label>
-            <div
-              class="relative border-2 border-dashed border-gray-300 rounded-xl p-8 text-center transition-all duration-300"
-              :class="{ 'border-primary-500 bg-primary-50': uploadedFile }">
+                        <div
+              class="relative border rounded-2xl p-4 text-center border-[#e1e4ea] transition-all duration-300"
+              :class="{ 'bg-[#f8f9fb]': uploadedFile }">
               <!-- OCR 처리 중 로딩 오버레이 -->
               <div v-if="isLoading"
                 class="absolute inset-0 bg-white bg-opacity-95 rounded-xl flex items-center justify-center z-10">
@@ -208,59 +166,48 @@
               <input ref="cameraInput" type="file" accept="image/*" capture="environment" @change="handleCameraCapture"
                 class="hidden">
 
-              <div v-if="!uploadedFile" class="space-y-4">
-                <div class="text-5xl">📄</div>
-                <p class="text-gray-600">영수증 파일 선택 또는 카메라 실행</p>
+              <div v-if="!uploadedFile" class="py-2">
+                <span class="inline-flex w-12 h-12 items-center justify-center rounded-xl text-[#2f54eb] bg-[#e9eeff]"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9h8M8 12h8M8 15h5"/></svg></span>
+                <p class="mt-3 font-semibold">영수증을 찍거나 골라 주세요</p>
+                <p class="text-sm t-sub mt-1">날짜, 금액, 상호명을 자동으로 채워요</p>
               </div>
 
-              <div v-if="uploadedFile" class="space-y-4">
-                <div class="flex items-center justify-center gap-3 p-3 bg-white rounded-lg">
-                  <span class="text-2xl">📷</span>
-                  <span class="font-medium text-gray-900 flex-1">{{ uploadedFile.name }}</span>
-                  <button
-                    class="w-7 h-7 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors duration-200"
-                    @click="removeFile">
-                    ×
-                  </button>
-                </div>
-                <img v-if="imagePreview" :src="imagePreview" alt="영수증 미리보기"
-                  class="max-w-full max-h-64 mx-auto rounded-lg shadow-soft">
+              <div v-if="uploadedFile" class="flex items-center gap-4 text-left">
+                <img v-if="imagePreview" :src="imagePreview" alt="영수증 미리보기" class="w-16 h-20 object-cover rounded-lg">
+                <span class="font-medium flex-1 min-w-0 truncate">{{ uploadedFile.name }}</span>
+                <button class="w-9 h-9 rounded-lg flex items-center justify-center t-sub hover:bg-gray-100" aria-label="영수증 지우기" @click="removeFile"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
               </div>
 
-              <div class="flex flex-col sm:flex-row gap-3 justify-center mt-6">
-                <button class="btn-primary flex items-center gap-2" @click="triggerFileSelect">
-                  <span class="text-lg">📁</span> 파일 선택
-                </button>
-                <button class="btn-secondary flex items-center gap-2" @click="triggerCamera">
-                  <span class="text-lg">📷</span> 카메라
-                </button>
+              <div class="grid grid-cols-2 gap-2 mt-4">
+                <button :class="uploadedFile ? 'btn-secondary !bg-white' : 'btn-primary'" @click="triggerCamera"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg> 카메라</button>
+                <button class="btn-secondary" :class="{ '!bg-white': uploadedFile }" @click="triggerFileSelect"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 13h5M10 16.5h5"/></svg> 파일 선택</button>
               </div>
             </div>
           </div>
 
           <!-- OCR 분석 결과 표시 -->
           <div v-if="ocrData" class="space-y-3">
-            <label class="block text-lg font-semibold text-gray-900">영수증 OCR 분석 결과</label>
-            <div class="bg-gray-50 rounded-xl p-4 space-y-3">
-              <div class="flex justify-between items-center py-2 border-b border-gray-200">
-                <span class="font-semibold text-gray-700">날짜:</span>
-                <span class="font-medium text-gray-900">{{ ocrData.date || '-' }}</span>
+            <p class="flex items-center gap-1.5 font-semibold text-[#157a4b]"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> 영수증에서 읽은 내용</p>
+            <div class="rounded-2xl px-4 py-1 bg-[#f4f5f7]">
+              <div class="flex justify-between gap-6 py-2.5 text-[15px] border-b border-gray-200">
+                <span class="t-sub shrink-0">날짜</span>
+                <span class="font-medium text-right num">{{ ocrData.date || '-' }}</span>
               </div>
-              <div class="flex justify-between items-center py-2 border-b border-gray-200">
-                <span class="font-semibold text-gray-700">금액:</span>
-                <span class="font-medium text-gray-900">{{ ocrData.amount ? formatAmount(ocrData.amount) : '-' }}</span>
+              <div class="flex justify-between gap-6 py-2.5 text-[15px] border-b border-gray-200">
+                <span class="t-sub shrink-0">금액</span>
+                <span class="font-medium text-right num">{{ ocrData.amount ? formatAmount(ocrData.amount) : '-' }}</span>
               </div>
-              <div class="flex justify-between items-center py-2 border-b border-gray-200">
-                <span class="font-semibold text-gray-700">상호명:</span>
-                <span class="font-medium text-gray-900">{{ ocrData.merchant || '-' }}</span>
+              <div class="flex justify-between gap-6 py-2.5 text-[15px] border-b border-gray-200">
+                <span class="t-sub shrink-0">상호명</span>
+                <span class="font-medium text-right num">{{ ocrData.merchant || '-' }}</span>
               </div>
-              <div class="flex justify-between items-center py-2 border-b border-gray-200">
-                <span class="font-semibold text-gray-700">주소:</span>
-                <span class="font-medium text-gray-900">{{ ocrData.address || '정보 없음' }}</span>
+              <div class="flex justify-between gap-6 py-2.5 text-[15px] border-b border-gray-200">
+                <span class="t-sub shrink-0">주소</span>
+                <span class="font-medium text-right num">{{ ocrData.address || '정보 없음' }}</span>
               </div>
-              <div class="flex justify-between items-center py-2">
-                <span class="font-semibold text-gray-700">전화번호:</span>
-                <span class="font-medium text-gray-900">{{ ocrData.phone || '정보 없음' }}</span>
+              <div class="flex justify-between gap-6 py-2.5 text-[15px]">
+                <span class="t-sub shrink-0">전화번호</span>
+                <span class="font-medium text-right num">{{ ocrData.phone || '정보 없음' }}</span>
               </div>
             </div>
           </div>
@@ -269,22 +216,22 @@
           <div class="space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-semibold text-gray-900 mb-2">날짜</label>
+                <label class="block text-[13px] font-medium t-sub mb-1.5">날짜</label>
                 <input type="date" v-model="expenseForm.date" class="input-field" required>
               </div>
               <div>
-                <label class="block text-sm font-semibold text-gray-900 mb-2">금액(원)</label>
+                <label class="block text-[13px] font-medium t-sub mb-1.5">금액(원)</label>
                 <input type="number" v-model="expenseForm.amount" class="input-field" placeholder="금액 입력" required>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-semibold text-gray-900 mb-2">상호명</label>
+                <label class="block text-[13px] font-medium t-sub mb-1.5">상호명</label>
                 <input type="text" v-model="expenseForm.merchant" class="input-field" placeholder="상호명" required>
               </div>
               <div>
-                <label class="block text-sm font-semibold text-gray-900 mb-2">카테고리</label>
+                <label class="block text-[13px] font-medium t-sub mb-1.5">카테고리</label>
                 <select v-model="expenseForm.category" class="input-field">
                   <option value="식비">식비</option>
                   <option value="교통비">교통비</option>
@@ -300,7 +247,7 @@
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-900 mb-2">예산 항목 (선택)</label>
+              <label class="block text-[13px] font-medium t-sub mb-1.5">예산 항목 (선택)</label>
               <select v-model="expenseForm.budget_id" class="input-field">
                 <option value="">예산 미지정</option>
                 <option v-for="budget in budgets" :key="budget.id" :value="budget.id">
@@ -311,26 +258,26 @@
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-900 mb-2">주소</label>
+              <label class="block text-[13px] font-medium t-sub mb-1.5">주소</label>
               <input type="text" v-model="expenseForm.address" class="input-field" placeholder="주소 (OCR 또는 수동 입력)">
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-900 mb-2">전화번호</label>
+              <label class="block text-[13px] font-medium t-sub mb-1.5">전화번호</label>
               <input type="text" v-model="expenseForm.phone" class="input-field" placeholder="전화번호 (OCR 또는 수동 입력)">
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-900 mb-2">지출 설명</label>
+              <label class="block text-[13px] font-medium t-sub mb-1.5">지출 설명</label>
               <input type="text" v-model="expenseForm.description" class="input-field" placeholder="간단한 지출 목적" required>
             </div>
           </div>
         </div>
 
         <!-- 모달 푸터 -->
-        <div class="flex justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
+        <div class="flex sm:justify-end gap-3 p-4 sm:p-6 border-t border-gray-100 bg-white sticky bottom-0 rounded-b-2xl">
           <button class="btn-secondary" @click="closeOcrModal">취소</button>
-          <button class="btn-primary" @click="registerExpense" :disabled="!isFormValid"
+          <button class="btn-primary flex-1 sm:flex-none" @click="registerExpense" :disabled="!isFormValid"
             :class="{ 'opacity-50 cursor-not-allowed': !isFormValid }">
             등록하기
           </button>
@@ -339,19 +286,18 @@
     </div>
 
     <!-- 지출 수정 모달 -->
-    <div v-if="showEditModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+    <div v-if="showEditModal" class="!m-0 fixed inset-0 bg-black bg-opacity-50 flex items-end sm:items-center justify-center z-50 sm:p-4"
       @click.self="closeEditModal">
-      <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-strong">
+      <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
         <!-- 모달 헤더 -->
-        <div class="flex items-center justify-between p-6 border-b border-gray-200 bg-gray-50 rounded-t-2xl">
+        <div class="flex items-center justify-between p-6 border-b border-gray-200 rounded-t-2xl">
           <h2 class="flex items-center gap-3 text-xl font-semibold text-gray-900">
-            <span class="text-2xl">✏️</span>
             지출 내역 수정
           </h2>
           <button
             class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-200 transition-colors duration-200"
             @click="closeEditModal">
-            <span class="text-xl">&times;</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
 
@@ -360,22 +306,22 @@
           <div class="space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-semibold text-gray-900 mb-2">날짜</label>
+                <label class="block text-[13px] font-medium t-sub mb-1.5">날짜</label>
                 <input type="date" v-model="editForm.date" class="input-field" required>
               </div>
               <div>
-                <label class="block text-sm font-semibold text-gray-900 mb-2">금액(원)</label>
+                <label class="block text-[13px] font-medium t-sub mb-1.5">금액(원)</label>
                 <input type="number" v-model="editForm.amount" class="input-field" placeholder="금액 입력" required>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-semibold text-gray-900 mb-2">상호명</label>
+                <label class="block text-[13px] font-medium t-sub mb-1.5">상호명</label>
                 <input type="text" v-model="editForm.store_name" class="input-field" placeholder="상호명" required>
               </div>
               <div>
-                <label class="block text-sm font-semibold text-gray-900 mb-2">카테고리</label>
+                <label class="block text-[13px] font-medium t-sub mb-1.5">카테고리</label>
                 <select v-model="editForm.category" class="input-field">
                   <option value="식비">식비</option>
                   <option value="교통비">교통비</option>
@@ -391,26 +337,26 @@
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-900 mb-2">주소</label>
+              <label class="block text-[13px] font-medium t-sub mb-1.5">주소</label>
               <input type="text" v-model="editForm.store_address" class="input-field" placeholder="주소 (선택)">
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-900 mb-2">전화번호</label>
+              <label class="block text-[13px] font-medium t-sub mb-1.5">전화번호</label>
               <input type="text" v-model="editForm.store_phone_number" class="input-field" placeholder="전화번호 (선택)">
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-900 mb-2">지출 설명</label>
+              <label class="block text-[13px] font-medium t-sub mb-1.5">지출 설명</label>
               <input type="text" v-model="editForm.description" class="input-field" placeholder="간단한 지출 목적" required>
             </div>
           </div>
         </div>
 
         <!-- 모달 푸터 -->
-        <div class="flex justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
+        <div class="flex sm:justify-end gap-3 p-4 sm:p-6 border-t border-gray-100 bg-white sticky bottom-0 rounded-b-2xl">
           <button class="btn-secondary" @click="closeEditModal">취소</button>
-          <button class="btn-primary" @click="updateExpense" :disabled="!isEditFormValid"
+          <button class="btn-primary flex-1 sm:flex-none" @click="updateExpense" :disabled="!isEditFormValid"
             :class="{ 'opacity-50 cursor-not-allowed': !isEditFormValid }">
             수정하기
           </button>
